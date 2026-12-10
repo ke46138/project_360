@@ -57,22 +57,27 @@ def cooldown(func=None, *, ctime=3):
 def only_groups(func, *, quiet=False):
     """Декоратор для команд и обработчиков. Разрешает выполнение только в группах/супергруппах.
     quiet=True чтобы не отправлять сообщение"""
-    @wraps(func)
-    async def wrapper(*args, **kwargs):
-        message = kwargs.get('message') or (args[0] if args else None)
+    def decorator(func):
+        @wraps(func)
+        async def wrapper(*args, **kwargs):
+            message = kwargs.get('message') or (args[0] if args else None)
 
-        if not message:
-            raise ValueError("Message не найден в аргументах!")
+            if not message:
+                raise ValueError("Message не найден в аргументах!")
 
-        if message.chat.type not in ("supergroup", "group"):
-            if message.text and message.text.startswith("/") and not quiet:
-                await message.reply("⚠️ Эта команда доступна только в группах/супергруппах")
-            return None
+            if message.chat.type not in ("supergroup", "group"):
+                if message.text and message.text.startswith("/") and not quiet:
+                    await message.reply("⚠️ Эта команда доступна только в группах/супергруппах")
+                return None
 
-        return await func(*args, **kwargs)
+            return await func(*args, **kwargs)
 
-    return wrapper
+        return wrapper
 
+    if func is not None:
+        return decorator(func)
+
+    return decorator
 
 def no_groups(func):
     """Декоратор для команд. Запрещает обычные группы (требует супергруппу)"""
