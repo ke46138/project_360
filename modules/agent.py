@@ -20,7 +20,7 @@ router = Router()
 
 class GeminiLiveManager:
     def __init__(self, model: str) -> None:
-        BASE_DIR = Path(__file__).resolve().parent
+        BASE_DIR = Path(__file__).resolve().parent.parent
 
         with open(BASE_DIR / "GEMINI_PROMPT.md", "r") as file:
             self.SYSTEM_PROMPT = file.read()
