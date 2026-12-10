@@ -22,7 +22,7 @@ class GeminiLiveManager:
     def __init__(self, model: str) -> None:
         BASE_DIR = Path(__file__).resolve().parent.parent
 
-        with open(BASE_DIR / "GEMINI_PROMPT.md", "r") as file:
+        with open(BASE_DIR / "assets" / "GEMINI_PROMPT.md", "r") as file:
             self.SYSTEM_PROMPT = file.read()
 
         self._client = genai.Client(http_options={"api_version": "v1beta"})
