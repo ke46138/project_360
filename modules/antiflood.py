@@ -13,7 +13,7 @@ from modules import utils
 
 
 @d.bugreport
-@filters.only_groups
+@filters.only_groups(quiet=True)
 async def message_handler(message: types.Message, bot: Bot):
     if not message.from_user:
         return

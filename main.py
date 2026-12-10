@@ -19,6 +19,7 @@ from aiogram.filters import Command, CommandStart
 from aiogram.fsm.storage.redis import RedisStorage
 
 from modules import admin_arbuz
+from modules import agent
 from modules import auth
 from modules import awards
 from modules import ban
@@ -168,6 +169,7 @@ dp.include_router(ban.router)
 dp.include_router(sudo.router)
 dp.include_router(userdb.router)
 dp.include_router(beer.router)
+dp.include_router(agent.router)
 dp.include_router(reputation.router)
 dp.include_router(rp_commands.router)
 dp.include_router(themes.router)
@@ -187,6 +189,7 @@ async def setup_bot():
     await redis.init()
     await sql.init()
     await utils.set_bot_id(bot)
+    await agent.gemini.start()
     await bot.set_my_commands(
         commands=[
             types.BotCommand(command="start", description="Показать приветствие"),
@@ -201,6 +204,7 @@ async def setup_bot():
 async def cleanup_bot():
     """Освобождение всех занятых ресурсов"""
     logger.info("Завершение работы и освобождение ресурсов...")
+    await agent.gemini.stop()
     try:
         await sql.close()
     except Exception:

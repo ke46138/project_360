@@ -13,8 +13,6 @@ from aiogram import Router, types, Bot
 from aiogram.enums.dice_emoji import DiceEmoji
 from aiogram.filters import Command
 from aiogram.types import ReactionTypeEmoji
-from openai import AsyncOpenAI
-from openai import RateLimitError, APIError, InternalServerError
 
 import config
 from dsk.api import DeepSeekAPI
@@ -26,11 +24,7 @@ from modules import mysql_adapter as sql
 from modules import redis
 from modules import utils
 
-api = DeepSeekAPI(config.DS_KEY)
-client = AsyncOpenAI(
-    base_url=config.AI_ENDPOINT,
-    api_key=config.AI_API_KEY,
-)
+api = DeepSeekAPI(config.DS_KEY) # секретный дипсик апи
 router: Router = Router()
 
 weapons = (
@@ -112,39 +106,6 @@ def find_json_objects(text: str):
 
     return results
 
-async def ask_ai(usrmsg: str, message: types.Message, bot: Bot):
-    try:
-        HISTORY.append({"role": "user", "content": usrmsg})
-        await sql.append_ai_history("user", usrmsg)
-        completion = await client.chat.completions.create(
-                model=config.AI_MODEL,
-                messages=HISTORY
-        )
-        HISTORY.append({"role": "assistant", "content": completion.choices[0].message.content})
-        if completion.choices[0].message.content:
-            await sql.append_ai_history("assistant", completion.choices[0].message.content[0:2000])
-            await message.edit_text(completion.choices[0].message.content[0:2000])
-        else:
-            await message.edit_text("⚠️ Нейросеть не ответила на сообщение")
-    except RateLimitError as e:
-        await message.edit_text(
-            f"⚠️ Закончился лимит запросов. \
-Повторите попытку завтра после 3:00 по МСК"
-        )
-    except InternalServerError as e:
-        await message.edit_text(f"⚠️ Ошибка API. Повторите попытку позже. Ответ от openai: {e}")
-    except APIError:
-        await message.edit_text("⚠️ Ошибка API. Повторите попытку позже")
-        await bot.send_message(
-            config.DEV_ADMIN_USERID,
-            f"⚠️ Ошибка API. \
-Traceback: \
-<pre>{escape(traceback.format_exc()[-1000:])}</pre>",
-            parse_mode='HTML'
-        )
-    except Exception:
-        await d.send_view_traceback(message, traceback.format_exc(), bot, func="ask_ai")
-
 @d.bugreport
 async def ask_ai_deepseek(message: types.Message, bot: Bot, usrmsg: str):
     """Асинхронная задача для обработки запросов к дипсику"""
@@ -217,32 +178,6 @@ async def ask_ai_deepseek_stream(message: types.Message, bot: Bot, usrmsg: str):
         draft_manager.release(draft_id)
     finally:
         DEEPSEEK_LOCK = False
-
-@router.message(Command('ai'))
-@d.bugreport
-@filters.cooldown
-@filters.only_sentry_instance
-async def ai_command(message: types.Message, bot: Bot):
-    """Создать запрос к ИИ"""
-    user_message = message.text.split(' ', 1)[1] if ' ' in message.text else '' # type: ignore
-
-    if user_message == '' or user_message == ' ':
-        await message.reply("⚠️ Недостаточно аргументов. Использование: /ai Сообщение для ИИ")
-        return
-
-    if not HISTORY:
-        await load_history()
-
-    botmsg = await message.reply("Думаю...")
-
-    await bot.send_chat_action(message.chat.id, action="typing")
-    asyncio.create_task(
-        ask_ai(
-            f"{message.from_user.full_name} ({message.from_user.id}) сказал(а): {user_message}", # type: ignore
-            botmsg,
-            bot
-        )
-    )
 
 @router.message(Command('ai_ds'))
 @d.bugreport

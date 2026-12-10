@@ -136,8 +136,10 @@ WHERE time < (UNIX_TIMESTAMP() - 86400)"""
 
 async def load_ai_history():
     async with pool.acquire() as conn:
-        async with conn.cursor() as cursor:
-            await cursor.execute('SELECT * FROM `ai_history` ORDER BY n ASC;')
+        async with conn.cursor(aiomysql.DictCursor) as cursor:
+            await cursor.execute(
+                "SELECT role, message FROM `ai_history` ORDER BY id ASC"
+            )
             return await cursor.fetchall()
 
 async def append_ai_history(role, message):
