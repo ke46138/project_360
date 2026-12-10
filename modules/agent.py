@@ -1,4 +1,5 @@
 from html import escape
+from pathlib import Path
 
 import asyncio
 import contextlib
@@ -19,7 +20,9 @@ router = Router()
 
 class GeminiLiveManager:
     def __init__(self, model: str) -> None:
-        with open("GEMINI_PROMPT.md", "r") as file:
+        BASE_DIR = Path(__file__).resolve().parent
+
+        with open(BASE_DIR / "GEMINI_PROMPT.md", "r") as file:
             self.SYSTEM_PROMPT = file.read()
 
         self._client = genai.Client(http_options={"api_version": "v1beta"})
