@@ -244,18 +244,6 @@ async def ai_ds_enable_command(message: types.Message, bot: Bot):
         DS_ENABLED = True
         await message.reply("✅ Дипсик включён")
 
-@router.message(Command('sync_ai_history'))
-@d.bugreport
-@filters.only_sentry_instance
-@auth.require_auth
-async def sync_ai_history_command(message: types.Message, bot: Bot):
-    """Синхронизировать историю с бд"""
-    global HISTORY
-
-    HISTORY = []
-    await load_history()
-    await message.react([ReactionTypeEmoji(emoji='👍')])
-
 @router.message(Command('attack'))
 @d.bugreport
 @filters.cooldown(ctime=30)

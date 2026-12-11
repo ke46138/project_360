@@ -25,7 +25,12 @@ class GeminiLiveManager:
         with open(BASE_DIR / "assets" / "GEMINI_PROMPT.md", "r") as file:
             self.SYSTEM_PROMPT = file.read()
 
-        self._client = genai.Client(http_options={"api_version": "v1beta"})
+        self._client = genai.Client(
+            http_options={
+                "base_url": config.AI_ENDPOINT,
+                "api_version": "v1beta"
+            }
+        )
         self._model = model
         self._session: genai.live.AsyncSession | None = None
         self._resumption_handle: str | None = None
@@ -184,7 +189,7 @@ async def ai_command(message: types.Message, bot: Bot):
     """Создать запрос к ИИ"""
     user_message = message.text.split(" ", 1)[1] if " " in message.text else "" # type: ignore
 
-    if user_message is None:
+    if not user_message:
         await message.reply("⚠️ [BETA] Недостаточно аргументов. Использование: /agent сообщение")
         return
 

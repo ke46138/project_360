@@ -89,7 +89,7 @@ class _Config:
         self.DS_CHATID = os.getenv("DS_CHATID", "")
         self.DS_MSGID = int(os.getenv("DS_MSGID", "2"))
         self.AI_MODEL = os.getenv("AI_MODEL", "gemini-3.8-live")
-        self.AI_ENDPOINT = os.getenv("AI_ENDPOINT", "https://openrouter.ai/api/v1")
+        self.AI_ENDPOINT = os.getenv("AI_ENDPOINT", "https://generativelanguage.googleapis.com")
 
         self.REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
         self.REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))

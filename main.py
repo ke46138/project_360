@@ -189,7 +189,10 @@ async def setup_bot():
     await redis.init()
     await sql.init()
     await utils.set_bot_id(bot)
-    await agent.gemini.start()
+    try:
+        await agent.gemini.start()
+    except Exception:
+        logger.exception("Не удалось инициализировать gemini")
     await bot.set_my_commands(
         commands=[
             types.BotCommand(command="start", description="Показать приветствие"),
